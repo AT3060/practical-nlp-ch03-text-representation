@@ -1,0 +1,35 @@
+# GitHub Actions workflow: run the tests on a fresh Linux machine for every
+# push to main and every Pull Request. Green ✓ = all tests passed.
+
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # gensim has no Python 3.14 wheels yet, so we test the versions it supports
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install the package and test tools
+        # This also installs my Chapter 2 package textprep from its GitHub release
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run the tests
+        run: pytest -v
