@@ -1,0 +1,49 @@
+# pyproject.toml - describes the project and its dependencies.
+# Install everything (in the project folder, with the virtual environment active):
+#     pip install -e ".[dev,notebooks]"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "textrep"
+version = "0.1.0"
+description = "Text representation from scratch to sentence embeddings, companion to Chapter 3 of Practical NLP (O'Reilly)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aref Tawana" }]
+# gensim publishes Windows wheels for Python 3.10-3.13 only, so 3.14 is excluded
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",            # sparse matrices for BoW / TF-IDF
+    "pandas>=2.1",
+    "scikit-learn>=1.4",      # reference implementations + Logistic Regression
+    "gensim>=4.3.3",          # word2vec, fastText, doc2vec (as in the book)
+    "tqdm>=4.66",             # progress bars
+    # My own pre-processing package from Chapter 2, installed straight from its GitHub release.
+    # We tokenize with its best configuration (03_no_punctuation).
+    "textprep @ git+https://github.com/AT3060/practical-nlp-ch02-text-preprocessing@v1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+notebooks = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.29",
+    "ipywidgets>=8.1",              # progress bars inside Jupyter
+    "matplotlib>=3.8",
+    "tabulate>=0.9",                # DataFrame.to_markdown() for the results tables
+    "datasets>=2.19",               # backup download of IMDB if Stanford is unreachable
+    "sentence-transformers>=3.0",   # the "2026 approach": pre-trained sentence embeddings
+    "umap-learn>=0.5.6",            # UMAP visualization (notebook 04)
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/textrep"]
+addopts = "--doctest-modules"
